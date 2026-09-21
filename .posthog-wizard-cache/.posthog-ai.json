@@ -1,0 +1,5 @@
+{
+  "provider": "langgraph",
+  "package": "posthoganalytics",
+  "otel_init_file": "ee/hogai/core/runner.py"
+}
