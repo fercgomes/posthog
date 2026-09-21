@@ -41,6 +41,7 @@ from posthog.utils import get_instance_region
 
 from ee.hogai.core.base import BaseAssistantGraph
 from ee.hogai.core.stream_processor import AssistantStreamProcessorProtocol
+from ee.hogai.observability import get_ai_observability_client
 from ee.hogai.tool import ApprovalRequest
 from ee.hogai.utils.exceptions import (
     LLM_API_EXCEPTIONS,
@@ -186,8 +187,10 @@ class BaseAgentRunner(ABC):
                     privacy_mode=is_privacy_mode_enabled(team),
                 )
 
+            if ai_observability_client := get_ai_observability_client():
+                self._callback_handlers.append(init_handler(ai_observability_client))
             # Local deployment or hobby
-            if not is_cloud() and (local_client := posthoganalytics.default_client):
+            elif not is_cloud() and (local_client := posthoganalytics.default_client):
                 self._callback_handlers.append(init_handler(local_client))
             elif region := get_instance_region():
                 # Add regional client first
